@@ -42,7 +42,9 @@ struct TableView: View {
             .padding(.top, 8)
         }
         .navigationTitle("The Table")
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #endif
         .sheet(item: $selected) { ElementDetailView(element: $0) }
         .onDisappear { Speaker.shared.stop() }
     }

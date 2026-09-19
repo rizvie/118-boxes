@@ -9,10 +9,31 @@ struct ElementDetailView: View {
             Theme.bg.ignoresSafeArea()
 
             VStack(spacing: 18) {
+                #if os(macOS)
+                // Mac sheets cannot be swiped down, so a grabber would be a
+                // promise it cannot keep. A close button, which Esc also presses.
+                HStack {
+                    Spacer()
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(Theme.rounded(16, .heavy))
+                            .foregroundStyle(Theme.textLo)
+                            .frame(width: 36, height: 36)
+                            .background(Circle().fill(Theme.panel))
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut(.cancelAction)
+                    .accessibilityLabel("Close")
+                }
+                .padding(.top, 14)
+                #else
                 Capsule()
                     .fill(Theme.panelHi)
                     .frame(width: 42, height: 5)
                     .padding(.top, 10)
+                #endif
 
                 ElementArt(element: element)
                     .frame(height: 190)
@@ -61,10 +82,14 @@ struct ElementDetailView: View {
                             .fill(Theme.textHi))
                 }
                 .buttonStyle(.plain)
+                .keyboardShortcut(.space, modifiers: [])
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 18)
         }
+        #if os(macOS)
+        .frame(width: 460, height: 700)
+        #endif
         .presentationDetents([.large])
         .onAppear { Speaker.shared.say(element.name) }
         .onDisappear { Speaker.shared.stop() }

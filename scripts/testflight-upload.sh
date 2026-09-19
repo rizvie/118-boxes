@@ -1,13 +1,23 @@
 #!/usr/bin/env bash
 # Archive 118 Boxes and upload it to TestFlight with an App Store Connect API key.
 # See scripts/TESTFLIGHT.md for the one-time setup.
+#
+#   scripts/testflight-upload.sh          # iPhone and iPad
+#   scripts/testflight-upload.sh macos    # Mac
 set -euo pipefail
+
+PLATFORM="${1:-ios}"
+case "$PLATFORM" in
+  ios)   DESTINATION='generic/platform=iOS' ;;
+  macos) DESTINATION='generic/platform=macOS' ;;
+  *) echo "Usage: $0 [ios|macos]" >&2; exit 1 ;;
+esac
 
 cd "$(dirname "$0")/.."
 PROJECT="Boxes118.xcodeproj"
 SCHEME="Boxes118"
 BUILD_DIR="build"
-ARCHIVE="$BUILD_DIR/Boxes118.xcarchive"
+ARCHIVE="$BUILD_DIR/Boxes118-$PLATFORM.xcarchive"
 
 # One API key covers a whole team, so this reuses an existing key.
 ENV_FILE="${BOXES118_ASC_ENV:-$HOME/.clipper-asc.env}"
@@ -31,10 +41,10 @@ AUTH=(-allowProvisioningUpdates
 echo "==> Regenerating project"
 command -v xcodegen >/dev/null && xcodegen generate
 
-echo "==> Archiving $SCHEME (Release)"
+echo "==> Archiving $SCHEME for $PLATFORM (Release)"
 rm -rf "$ARCHIVE"
 xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
-  -destination 'generic/platform=iOS' \
+  -destination "$DESTINATION" \
   -archivePath "$ARCHIVE" \
   "${AUTH[@]}" \
   clean archive
@@ -42,7 +52,7 @@ xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
 echo "==> Exporting + uploading to TestFlight"
 if ! xcodebuild -exportArchive \
   -archivePath "$ARCHIVE" \
-  -exportPath "$BUILD_DIR/export" \
+  -exportPath "$BUILD_DIR/export-$PLATFORM" \
   -exportOptionsPlist ExportOptions.plist \
   "${AUTH[@]}"; then
   echo "Export failed. If it complained about 'method', this Xcode may want" >&2

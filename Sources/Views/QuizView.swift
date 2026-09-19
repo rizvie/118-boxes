@@ -65,6 +65,8 @@ struct QuizView: View {
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(Theme.panel))
             }
+            .buttonStyle(.plain)
+            .keyboardShortcut(.cancelAction)
 
             HStack(spacing: 5) {
                 ForEach(0..<QuizEngine.questionsPerRound, id: \.self) { i in
@@ -160,14 +162,24 @@ struct QuizView: View {
     private func answers(_ engine: QuizEngine) -> some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
                             GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            ForEach(engine.current.options) { option in
+            // Keys 1 to 4 answer, in reading order. Works on a Mac and on an
+            // iPad with a keyboard; on iPhone the shortcuts are simply unused.
+            ForEach(Array(engine.current.options.enumerated()), id: \.element.id) { i, option in
                 AnswerButton(
                     label: engine.mode == .nameToSymbol ? option.symbol : option.name,
-                    state: state(for: option, in: engine)
+                    state: state(for: option, in: engine),
+                    key: i + 1
                 ) {
                     tap(option, engine)
                 }
+                #if os(macOS)
+                // macOS greys out disabled buttons, which would wash out the
+                // green right answer at the one moment it matters. tap() already
+                // ignores a second answer, so here clicks are just blocked.
+                .allowsHitTesting(!engine.isAnswered)
+                #else
                 .disabled(engine.isAnswered)
+                #endif
             }
         }
     }
@@ -203,6 +215,8 @@ struct QuizView: View {
                             .fill(Theme.textHi)
                     )
             }
+            .buttonStyle(.plain)
+            .keyboardShortcut(.defaultAction)
         }
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
@@ -270,6 +284,8 @@ enum AnswerState { case idle, right, wrong, dimmed }
 struct AnswerButton: View {
     let label: String
     let state: AnswerState
+    /// The number key that presses this button.
+    let key: Int
     let action: () -> Void
 
     private var fill: Color {
@@ -305,6 +321,13 @@ struct AnswerButton: View {
                 .background(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
                         .fill(fill)
+                        // The faded fills are translucent, and without an opaque
+                        // base the dark edge slab behind showed through, turning
+                        // the dimmed answers dark grey with unreadable text.
+                        .background(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .fill(Theme.bg)
+                        )
                         .overlay(
                             RoundedRectangle(cornerRadius: 20, style: .continuous)
                                 .strokeBorder(Theme.boxLine, lineWidth: 3)
@@ -315,8 +338,23 @@ struct AnswerButton: View {
                         .fill(Theme.boxLine)
                         .offset(y: 4)
                 )
+                #if os(macOS)
+                // On a Mac the keyboard is the natural way to answer, so show
+                // which key is which. Hidden once answered, when it no longer applies.
+                .overlay(alignment: .topLeading) {
+                    if state == .idle {
+                        Text("\(key)")
+                            .font(Theme.rounded(12, .heavy))
+                            .foregroundStyle(Theme.textLo)
+                            .padding(.top, 8)
+                            .padding(.leading, 12)
+                            .accessibilityHidden(true)
+                    }
+                }
+                #endif
         }
         .buttonStyle(.plain)
+        .keyboardShortcut(KeyEquivalent(Character(String(key))), modifiers: [])
         .scaleEffect(state == .right ? 1.04 : 1)
         .animation(.spring(duration: 0.3), value: state)
     }

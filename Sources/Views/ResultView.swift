@@ -84,6 +84,7 @@ struct ResultView: View {
                         .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
                             .fill(Theme.textHi))
                 }
+                .keyboardShortcut(.defaultAction)
                 Button {
                     Haptics.tap()
                     goHome()
@@ -94,6 +95,7 @@ struct ResultView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
                 }
+                .keyboardShortcut(.cancelAction)
             }
             .buttonStyle(.plain)
         }

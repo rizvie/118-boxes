@@ -25,6 +25,14 @@ struct SettingsView: View {
         return "Version \(v) (\(b))"
     }
 
+    /// Where extra voices come from differs by platform, and a parent following
+    /// iPhone directions on a Mac would not find them.
+    #if os(macOS)
+    private static let voicesFooter = "More voices, including higher quality ones, can be downloaded in System Settings \u{2192} Accessibility \u{2192} Spoken Content \u{2192} System voice \u{2192} Manage Voices. Only voices already on this Mac appear here."
+    #else
+    private static let voicesFooter = "More voices, including higher quality ones, can be downloaded in Settings \u{2192} Accessibility \u{2192} Spoken Content \u{2192} Voices. Only voices already on this iPad or iPhone appear here."
+    #endif
+
     var body: some View {
         NavigationStack {
             Form {
@@ -41,7 +49,7 @@ struct SettingsView: View {
                             }
                         }
                     } footer: {
-                        Text("More voices, including higher quality ones, can be downloaded in Settings \u{2192} Accessibility \u{2192} Spoken Content \u{2192} Voices. Only voices already on this iPad or iPhone appear here.")
+                        Text(Self.voicesFooter)
                     }
                 }
                 Section {
@@ -75,15 +83,21 @@ struct SettingsView: View {
                         .foregroundStyle(Theme.textLo)
                 }
             }
+            .formStyle(.grouped)
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
             .navigationTitle("Settings")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                 }
             }
+            #else
+            // A Settings window closes like any other window, so no Done button.
+            .frame(width: 480, height: 620)
+            #endif
             .onChange(of: soundOn) { _, on in SoundEngine.shared.enabled = on }
             .onChange(of: speechOn) { _, on in Speaker.shared.enabled = on }
             .onChange(of: voiceIdentifier) { _, _ in

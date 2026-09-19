@@ -4,7 +4,10 @@
 scripts/testflight-upload.sh
 ```
 
-Archives Release, exports, and uploads in one go. The build then processes in
+Archives Release, exports, and uploads in one go. For the Mac build, pass
+`macos`: `scripts/testflight-upload.sh macos`. It is the same app record, so the
+Mac build appears under the macOS platform of the existing app in App Store
+Connect once that platform has been added there. The build then processes in
 App Store Connect for a few minutes before it appears in TestFlight.
 
 ## Before the first build can be installed

@@ -23,8 +23,11 @@ final class SoundEngine {
     private func startIfNeeded() {
         guard !started else { return }
         do {
+            // macOS has no audio session: apps always mix, and there is no mute switch.
+            #if os(iOS)
             try AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
             try AVAudioSession.sharedInstance().setActive(true)
+            #endif
             try engine.start()
             player.play()
             started = true
