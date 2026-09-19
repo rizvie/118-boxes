@@ -91,6 +91,20 @@ The `PrivacyInfo.xcprivacy` manifest declares exactly one required-reason API,
 - Element names are spoken by `AVSpeechSynthesizer`, with a voice picker in
   Settings listing the English voices installed on the device
 
+## On the Mac
+
+The same target builds as a native Mac app (macOS 14 or later), not an iPad app
+in a window. The differences are small and all behind `#if os(macOS)`:
+
+- Keys 1 to 4 answer, Return moves on, Esc closes. Each answer shows its number
+- Settings is a real Settings window (Command-comma) sharing the same store
+- Sheets get a close button, since a Mac sheet cannot be swiped down
+- Fixed type sizes, because macOS text styles are a quarter smaller than iOS's
+- The app is sandboxed with **no network entitlement**, so the OS itself refuses
+  any connection. Check with `codesign -d --entitlements - "118 Boxes.app"`
+
+The Mac icon sizes are generated from the iOS icon: `python3 scripts/make_mac_icon.py`.
+
 ## Build
 
 Requires Xcode and [XcodeGen](https://github.com/yonyz/XcodeGen)

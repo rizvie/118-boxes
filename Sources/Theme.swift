@@ -47,8 +47,16 @@ enum Theme {
     /// used to ignore the user's text size setting completely. Mapping the
     /// numeric size to the nearest text style gets real scaling from one place
     /// rather than reworking every call site.
+    ///
+    /// The Mac is the exception. It has no Dynamic Type, and its text styles are
+    /// about a quarter smaller than iOS's (body is 13pt, not 17pt), so mapping
+    /// to them would shrink the whole app. There the sizes are used as written.
     static func rounded(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
+        #if os(macOS)
+        .system(size: size, weight: weight, design: .rounded)
+        #else
         .system(textStyle(for: size), design: .rounded).weight(weight)
+        #endif
     }
 
     private static func textStyle(for size: CGFloat) -> Font.TextStyle {

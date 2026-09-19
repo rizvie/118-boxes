@@ -6,6 +6,9 @@ struct HomeView: View {
     @State private var mode: QuizMode?
     @State private var showTable = false
     @State private var showSettings = false
+    #if os(macOS)
+    @Environment(\.openSettings) private var openSettings
+    #endif
 
     private var learned: Int { stats.filter(\.isLearned).count }
 
@@ -31,10 +34,14 @@ struct HomeView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .primaryAction) {
                     Button {
                         Haptics.tap()
+                        #if os(macOS)
+                        openSettings()
+                        #else
                         showSettings = true
+                        #endif
                     } label: {
                         Image(systemName: "gearshape.fill")
                             .foregroundStyle(Theme.textLo)
@@ -161,7 +168,7 @@ struct HomeView: View {
                     Text("Explore the table")
                         .font(Theme.rounded(20, .heavy))
                         .foregroundStyle(Theme.textHi)
-                    Text("Tap any element to see it and hear its name")
+                    Text("Pick any element to see it and hear its name")
                         .font(Theme.rounded(14, .medium))
                         .foregroundStyle(Theme.textLo)
                         .fixedSize(horizontal: false, vertical: true)
