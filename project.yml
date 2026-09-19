@@ -7,7 +7,7 @@ options:
     macOS: "14.0"
 settings:
   base:
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.0.1"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   # Target and Swift module name. NOT "118Boxes": a Swift module name cannot
