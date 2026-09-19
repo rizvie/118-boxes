@@ -65,22 +65,32 @@ struct TableView: View {
     }
 
     private var grid: some View {
-        let map = byPosition
         // The table is only nine rows deep, so it fits vertically. Only the 18
         // columns need scrolling, and 44pt cells stay tappable for small hands.
-        return ScrollView(.horizontal, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: gap) {
-                ForEach(1...7, id: \.self) { row in
-                    rowView(row, map)
-                }
-                Spacer().frame(height: 10)
-                ForEach([9, 10], id: \.self) { row in
-                    rowView(row, map)
-                }
+        //
+        // When all 18 do fit (a Mac window, an iPad in landscape) it is centred
+        // instead of pinned to the left with an empty band down the right.
+        ViewThatFits(in: .horizontal) {
+            gridRows
+            ScrollView(.horizontal, showsIndicators: false) {
+                gridRows
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 24)
         }
+    }
+
+    private var gridRows: some View {
+        let map = byPosition
+        return VStack(alignment: .leading, spacing: gap) {
+            ForEach(1...7, id: \.self) { row in
+                rowView(row, map)
+            }
+            Spacer().frame(height: 10)
+            ForEach([9, 10], id: \.self) { row in
+                rowView(row, map)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.bottom, 24)
     }
 
     private func rowView(_ row: Int, _ map: [Int: [Int: ChemElement]]) -> some View {
